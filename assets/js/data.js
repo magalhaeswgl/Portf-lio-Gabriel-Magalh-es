@@ -6,19 +6,15 @@ const projectsDeviant = [
     { title: "Festival de Música", desc: "Protótico final de um site constitucional de um festival de música.", tech: "Canvas, Interactive, React Three", link: "https://immersivegl.vercel.app/projetos/projeto6" }
 ];
 
-// EXPERIÊNCIAS IMERSIVAS (levam para page2-interna.html)
+// EXPERIÊNCIAS IMERSIVAS
 const interactiveItems = [
     { title: "Sistema de Gerenciamento de Estoque - C++", desc: " Sistema desenvolvido em C++ para controle de inventário de produtos, com interface no terminal.", icon: "fa-code", link: "https://github.com/magalhaeswgl/Estoque-C-/blob/main/estoque_completo.cpp" },
     { title: "Sistema de Gerenciamento de Tarefas - To-Do List (C++)", desc: "Sistema de gerenciamento de tarefas desenvolvido em C++ com interface dinâmica.", icon: "fa-code", link: "https://github.com/magalhaeswgl/Gerenciador-de-Tarefas-C-/blob/main/tarefas.cpp" },
     { title: "Sistema de Gerenciamento de Contatos - Java", desc: "Agenda telefônica desenvolvida em Java com interface no terminal.", icon: "fa-coffee", link: "https://github.com/magalhaeswgl/Agenda-em-Java/blob/main/AgendaContatos.java" }
 ];
 
-// LABORATÓRIO (levam para page3-interna.html)
-const labExperiments = [
-    { title: "Motion Flow", desc: "Efeitos visuais reativos com animações dinâmicas.", icon: "fas fa-water", link: "galeria.html#motion" },
-    { title: "3D Motion", desc: "Experiências 3D interativas em tempo real.", icon: "fas fa-dice-d6", link: "galeria.html#3d" },
-    { title: "AR Objects", desc: "Realidade aumentada utilizando sua câmera.", icon: "fas fa-cube", link: "galeria.html#ar" }
-];
+// LABORATÓRIO (Deixado vazio pois os cards são manuais no HTML agora)
+const labExperiments = [];
 
 // SKILLS
-const skillsCore = ["Three.js", "WebGL", "React Three Fiber", "GLSL", "WebXR", "TypeScript", "Node.js", "Blender", "Servidor de WebSocket", "GSAP"];
+const skillsCore = ["Three.js", "WebGL", "React Three Fiber", "GLSL", "Blender", "Servidor de WebSocket", "GSAP", "CSS", "HTML"];
