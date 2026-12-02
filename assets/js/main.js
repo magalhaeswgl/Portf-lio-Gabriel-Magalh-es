@@ -1,41 +1,153 @@
-// CARREGAR PROJETOS
-const projContainer = document.getElementById('deviant-projects-container');
-if(projContainer) {
-    projectsDeviant.forEach(p => {
-        const card = document.createElement('div');
-        card.className = 'project-deviant';
-        card.innerHTML = `<h3 style="font-size:1.8rem;">◈ ${p.title}</h3><p style="margin:0.5rem 0; color: var(--text-dim);">${p.desc}</p><div class="skills-pile" style="margin-top:0.6rem;"><span class="skill-cyber" style="font-size:0.7rem;">${p.tech}</span></div><a href="${p.link}" target="_blank" class="demo-link"><i class="fas fa-external-link-alt"></i> EXPLORAR DEMO</a>`;
-        projContainer.appendChild(card);
+// ============================================================
+// CANVAS DE FUNDO (MATRIX BACKGROUND)
+// ============================================================
+const canvasBg = document.getElementById('matrix-bg');
+let ctxBg = null;
+let w, h, cols, drops;
+const fontSize = 14;
+const chars = '01ABCDEF<>{}[]()/\\|=+-*&^%$#@!?アカサタナハマヤラワ';
+
+if (canvasBg) {
+    ctxBg = canvasBg.getContext('2d');
+}
+
+function resizeBg() { 
+    if (!canvasBg) return;
+    w = window.innerWidth; 
+    h = window.innerHeight; 
+    canvasBg.width = w; 
+    canvasBg.height = h; 
+    cols = Math.floor(w / fontSize);
+    drops = new Array(cols).fill(1);
+}
+
+window.addEventListener('resize', resizeBg);
+resizeBg();
+
+let frame = 0;
+function drawMatrix() {
+    if (!ctxBg) return;
+    
+    frame++;
+    if (frame % 3 === 0) {
+        ctxBg.fillStyle = 'rgba(3, 3, 12, 0.08)';
+        ctxBg.fillRect(0, 0, w, h);
+        
+        const isSec = document.body.dataset.theme === 'security';
+        ctxBg.fillStyle = isSec ? 'rgba(0, 255, 136, 0.55)' : 'rgba(0, 255, 255, 0.35)';
+        ctxBg.font = fontSize + 'px JetBrains Mono, monospace';
+        
+        for (let i = 0; i < drops.length; i++) {
+            const text = chars[Math.floor(Math.random() * chars.length)];
+            ctxBg.fillText(text, i * fontSize, drops[i] * fontSize);
+            if (drops[i] * fontSize > h && Math.random() > 0.975) drops[i] = 0;
+            drops[i]++;
+        }
+    }
+    requestAnimationFrame(drawMatrix);
+}
+drawMatrix();
+
+// ============================================================
+// CURSOR PERSONALIZADO
+// ============================================================
+const cursorDiv = document.getElementById('cursor');
+let mx = 0, my = 0, cx = 0, cy = 0;
+
+if (cursorDiv) {
+    document.addEventListener('mousemove', (e) => {
+        mx = e.clientX;
+        my = e.clientY;
+    });
+
+    function loopCursor() {
+        cx += (mx - cx) * 0.22;
+        cy += (my - cy) * 0.22;
+        cursorDiv.style.left = cx + 'px';
+        cursorDiv.style.top = cy + 'px';
+        requestAnimationFrame(loopCursor);
+    }
+    loopCursor();
+
+    document.querySelectorAll('a, button, .lab-card, .project-card, .skill-chip, .nav-dot').forEach(el => {
+        el.addEventListener('mouseenter', () => cursorDiv.classList.add('hovering'));
+        el.addEventListener('mouseleave', () => cursorDiv.classList.remove('hovering'));
+    });
+
+    document.addEventListener('mousedown', () => {
+        cursorDiv.style.transform = 'translate(-50%, -50%) scale(0.6)';
+        cursorDiv.style.borderColor = '#0ff';
+    });
+    document.addEventListener('mouseup', () => {
+        cursorDiv.style.transform = 'translate(-50%, -50%) scale(1)';
+        cursorDiv.style.borderColor = 'var(--primary-neon)';
     });
 }
 
-// CARREGAR EXPERIÊNCIAS IMERSIVAS
-const interactiveContainer = document.getElementById('interactiveContainer');
-if(interactiveContainer) {
-    interactiveItems.forEach(item => {
-        const card = document.createElement('div');
-        card.className = 'interactive-card';
-        card.innerHTML = `<div class="interactive-icon"><i class="${item.icon}"></i></div><h3>${item.title}</h3><p>${item.desc}</p><a href="${item.link}" target="_blank" class="interactive-link">ACESSAR →</a>`;
-        interactiveContainer.appendChild(card);
+// ============================================================
+// SCROLL PROGRESS E REVEAL ANIMATIONS
+// ============================================================
+const progress = document.getElementById('scrollProgress');
+const reveals = document.querySelectorAll('.reveal');
+const navDots = document.querySelectorAll('.nav-dot');
+const sections = document.querySelectorAll('section[id]');
+
+function onScroll() {
+    if (progress) {
+        const scrollTop = window.scrollY;
+        const docH = document.documentElement.scrollHeight - window.innerHeight;
+        progress.style.width = (scrollTop / docH * 100) + '%';
+    }
+
+    reveals.forEach(el => {
+        const rect = el.getBoundingClientRect();
+        if (rect.top < window.innerHeight - 80) el.classList.add('visible');
+    });
+
+    let current = 'hero';
+    sections.forEach(sec => {
+        const top = sec.offsetTop - 120;
+        if (window.scrollY >= top) current = sec.id;
+    });
+    navDots.forEach(d => {
+        d.classList.toggle('active', d.getAttribute('href') === '#' + current);
     });
 }
 
-// CARREGAR LABORATÓRIO
-const labContainer = document.getElementById('labContainer');
-if(labContainer) {
-    labExperiments.forEach(exp => {
-        const card = document.createElement('div');
-        card.className = 'lab-card';
-        card.innerHTML = `<div class="lab-icon"><i class="${exp.icon}"></i></div><h3>${exp.title}</h3><p>${exp.desc}</p><a href="${exp.link}" target="_blank" class="lab-button"><i class="fas fa-flask"></i> ACESSAR LAB</a>`;
-        labContainer.appendChild(card);
-    });
-}
+window.addEventListener('scroll', onScroll, { passive: true });
+window.addEventListener('load', onScroll);
+onScroll();
 
-// CARREGAR SKILLS
-const containerSkills = document.getElementById('skill-mega-list');
-skillsCore.forEach(s => {
-    let span = document.createElement('span');
-    span.className = 'skill-cyber';
-    span.innerText = s;
-    containerSkills.appendChild(span);
+// ============================================================
+// SMOOTH SCROLL
+// ============================================================
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+        const target = document.querySelector(a.getAttribute('href'));
+        if (target) {
+            e.preventDefault();
+            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    });
+});
+
+// ============================================================
+// CLIQUES NOS CARDS DO LABORATÓRIO (Redirecionamento)
+// ============================================================
+document.addEventListener('DOMContentLoaded', () => {
+    const labCards = document.querySelectorAll('.lab-card[data-link]');
+    
+    labCards.forEach(card => {
+        // Adiciona a "mãozinha" no cursor
+        card.style.cursor = 'pointer';
+
+        card.addEventListener('click', function() {
+            const url = this.getAttribute('data-link');
+            if (url) {
+                window.open(url, '_blank'); // Abre em nova aba
+                // Se quiser que abra na mesma aba, troque a linha acima por:
+                // window.location.href = url;
+            }
+        });
+    });
 });
