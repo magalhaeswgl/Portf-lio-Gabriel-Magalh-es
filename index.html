@@ -1,108 +1,391 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-    <title>Gabriel Magalhães — Portfolio</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>Gabriel Magalhães — Full Stack & Security</title>
 
-    <!-- FONTS -->
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Major+Mono+Display&family=Syne+Mono&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&family=Space+Grotesk:wght@300;400;500;600;700&family=Major+Mono+Display&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 
-    <!-- CSS PRINCIPAL -->
-    <link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/style.css">
 </head>
-<body>
+<body data-theme="dev">
 
-<!-- ELEMENTOS DE OVERLAY GLOBAIS -->
-<div class="crt-effect"></div>
-<div class="glitch-overlay"></div>
-<div class="scan-bar"></div>
-<div class="cursor-fx" id="cursor"></div>
-<canvas id="distortion-bg"></canvas>
+<!-- OVERLAYS -->
+<div class="crt-effect" aria-hidden="true"></div>
+<div class="ambient-glow" aria-hidden="true"></div>
+<div class="sec-mode-frame" aria-hidden="true"></div>
+<div class="sec-scan" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
+<div class="cursor-fx" id="cursor" aria-hidden="true"></div>
+<canvas id="matrix-bg" aria-hidden="true"></canvas>
 
-<!-- IFRAME PARA ANIMAÇÕES DO TERMINAL -->
+<!-- IFRAME E CANVAS (NECESSÁRIOS PARA O TERMINAL) -->
 <iframe id="animationFrame" style="position:fixed; top:0; left:0; width:100%; height:100%; border:none; z-index:9999; display:none; pointer-events:none; background:transparent;"></iframe>
+<canvas id="distortion-bg" style="display:none;"></canvas>
 
-<!-- CONTEÚDO PRINCIPAL -->
+<!-- SCROLL PROGRESS -->
+<div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+<!-- MODO INDICATOR -->
+<div class="mode-indicator" id="modeIndicator" role="button" tabindex="0" aria-label="Alternar entre modo Dev e Security">
+    <span class="mode-dot"></span>
+    <span id="modeText">DEV MODE</span>
+</div>
+
+<!-- SIDE NAV -->
+<nav class="side-nav" id="sideNav" aria-label="Navegação principal">
+    <a href="#hero" class="nav-dot active" data-label="INÍCIO" aria-label="Início"></a>
+    <a href="#stack" class="nav-dot" data-label="STACK" aria-label="Stack"></a>
+    <a href="#projects" class="nav-dot" data-label="PROJETOS" aria-label="Projetos"></a>
+    <a href="#timeline" class="nav-dot" data-label="CRONOLOGIA" aria-label="Cronologia"></a>
+    <a href="#lab" class="nav-dot" data-label="LAB" aria-label="Laboratório"></a>
+    <a href="#contact" class="nav-dot" data-label="CONTATO" aria-label="Contato"></a>
+</nav>
+
+<!-- CONTEÚDO -->
 <div class="long-scroll">
-    <div style="margin: 2rem 0 4rem;">
-        <div class="glitch-title">Gabriel Magalhães</div>
-        <div class="deviant-badge">FULL STACK // INTERFACES INTERATIVAS</div>
-        <div class="hero-grid">
-            <div>
-                <p style="font-size: 1.2rem; line-height: 1.4;">〣 Desenvolvedor Full Stack focado em interfaces interativas, experiências imersivas e desenvolvimento WebGL/3D. <span class="blink">_</span></p>
-                <div class="skills-pile" style="margin-top: 1.5rem;">
-                    <span class="skill-cyber">Three.js</span>
-                    <span class="skill-cyber">WebGL</span>
-                    <span class="skill-cyber">WebXR</span>
-                    <span class="skill-cyber">Cinematic Transitions</span>
-                    <span class="skill-cyber">AR</span>
-                    <span class="skill-cyber">Shader sorcery</span>
+
+    <!-- ===== HERO ===== -->
+    <section id="hero" class="hero-section">
+        <div class="hero-terminal">
+            <div class="terminal-top-bar">
+                <span class="dot red"></span>
+                <span class="dot yellow"></span>
+                <span class="dot green"></span>
+                <span class="terminal-title" id="heroTermTitle">gabriel@s.i:~$</span>
+            </div>
+            <div class="terminal-content" id="heroTerminalContent"></div>
+        </div>
+
+        <div class="hero-label">
+            <span class="label-line"></span>
+            <span class="label-text" id="heroLabelText">FULL STACK // SECURITY RESEARCH</span>
+        </div>
+
+        <h1 class="hero-name">Gabriel Magalhães</h1>
+
+        <p class="hero-tagline" id="heroTagline">
+            Construindo <span class="accent-text">interfaces imersivas</span> e <span class="accent-text">sistemas seguros</span>.
+            Desenvolvedor Full Stack especializado em WebGL/3D, WebXR e arquiteturas de baixo nível,
+            com atuação em segurança da informação, análise de vulnerabilidades e hardening de aplicações.
+        </p>
+
+        <div class="hero-stats">
+            <div class="hero-stat">
+                <span class="num">∞</span>
+                <span class="lbl">Experiências</span>
+            </div>
+            <div class="hero-stat">
+                <span class="num">30+</span>
+                <span class="lbl">Projetos</span>
+            </div>
+            <div class="hero-stat">
+                <span class="num">5+</span>
+                <span class="lbl">Anos Dev</span>
+            </div>
+            <div class="hero-stat">
+                <span class="num" id="heroStatMode">Sec</span>
+                <span class="lbl" id="heroStatModeLbl">Offensive & Defensive</span>
+            </div>
+        </div>
+
+        <div class="hero-cta">
+            <a href="#projects" class="btn">Ver Projetos <i class="fas fa-arrow-down"></i></a>
+            <button class="btn secondary" id="openTerminalBtn">
+                <i class="fas fa-terminal"></i> Abrir Terminal
+            </button>
+        </div>
+    </section>
+
+    <!-- ===== STACK ===== -->
+    <section id="stack">
+        <div class="section-head reveal">
+            <span class="section-num">01 //</span>
+            <h2 class="section-title">Stack & Habilidades</h2>
+        </div>
+
+        <div class="skills-grid">
+            <div class="skill-category reveal">
+                <div class="skill-cat-head">
+                    <i class="fas fa-code skill-cat-icon"></i>
+                    <span class="skill-cat-title">Frontend & Imersivo</span>
+                </div>
+                <div class="skills-pile" id="skill-mega-list">
+                    <!-- Preenchido via JS -->
                 </div>
             </div>
-            <div>
-                <div class="stat-big">∞ EXPERIÊNCIAS</div>
-                <div class="stat-big" style="font-size: 2rem;">+ 30 PROJETOS REALIZADOS</div>
-                <div class="code-console" style="margin-top: 1rem;">
-                    &gt; dev.init('immersive_mode')<br>
-                    &gt; deploying quantum_frameworks... <br>
-                    &gt; status: ready_to_break_reality
+
+            <div class="skill-category reveal">
+                <div class="skill-cat-head">
+                    <i class="fas fa-server skill-cat-icon"></i>
+                    <span class="skill-cat-title">Backend & Sistemas</span>
+                </div>
+                <div class="skills-pile">
+                    <span class="skill-chip">JavaScript</span>
+                    <span class="skill-chip">C++</span>
+                    <span class="skill-chip">Python</span>
+                    <span class="skill-chip">SQL</span>
+                    <span class="skill-chip">APIs REST</span>
+                </div>
+            </div>
+
+            <div class="skill-category security reveal">
+                <div class="skill-cat-head">
+                    <i class="fas fa-shield-halved skill-cat-icon"></i>
+                    <span class="skill-cat-title">Segurança da Informação</span>
+                </div>
+                <div class="skills-pile">
+                    <span class="skill-chip">Red Team / Blue Team</span>
+                    <span class="skill-chip">Engenharia Reversa</span>
+                    <span class="skill-chip">Análise de Malware</span>
+                    <span class="skill-chip">Pentest Web / Redes</span>
+                    <span class="skill-chip">Engenharia Social</span>
+                    <span class="skill-chip">Whonix / OpSec</span>
+                    <span class="skill-chip">Lab de Testes (VMs)</span>
+                    <span class="skill-chip">Code Review / OWASP</span>
+                </div>
+            </div>
+
+            <div class="skill-category reveal">
+                <div class="skill-cat-head">
+                    <i class="fas fa-screwdriver-wrench skill-cat-icon"></i>
+                    <span class="skill-cat-title">Ferramentas & Infra</span>
+                </div>
+                <div class="skills-pile">
+                    <span class="skill-chip">Linux / Windows Server</span>
+                    <span class="skill-chip">Active Directory (GPO / AD CS)</span>
+                    <span class="skill-chip">Whonix / Parrot Linux</span>
+                    <span class="skill-chip">Virtualização (VMs)</span>
+                    <span class="skill-chip">Wireshark / Hydra</span>
+                    <span class="skill-chip">Burp Suite / Nmap</span>
+                    <span class="skill-chip">Automação (Python / Shell)</span>
                 </div>
             </div>
         </div>
-    </div>
+    </section>
 
-    <section>
-        <h2 style="font-size: 2rem; margin-bottom: 1rem; color: var(--text-color);">STACK // Habilidades</h2>
-        <div class="skills-pile" id="skill-mega-list"></div>
-        <div class="code-console" style="margin-top: 2rem;">
-             FULLSTACK: TypeScript • JavaScript • C++ • GLSL • CSS • HTML • Python • Java • SQL
+    <!-- ===== PROJETOS ===== -->
+    <section id="projects">
+        <div class="section-head reveal">
+            <span class="section-num">02 //</span>
+            <h2 class="section-title">Projetos & Participações</h2>
         </div>
+
+        <!-- Container que recebe os cards via JS -->
+        <div class="projects-grid" id="deviant-projects-container"></div>
     </section>
 
-    <section>
-        <h2 style="font-size: 2rem; color: var(--text-color);">❖PARTICIPAÇÕES EM PROJETOS</h2>
-        <div id="deviant-projects-container"></div>
-    </section>
+    <!-- ===== TIMELINE ===== -->
+    <section id="timeline">
+        <div class="section-head reveal">
+            <span class="section-num">03 //</span>
+            <h2 class="section-title">Cronologia</h2>
+        </div>
 
-    <section>
-        <h2 style="font-size: 2rem; color: var(--text-color);">⟁PROJETOS BACK END</h2>
-        <div class="interactive-grid" id="interactiveContainer"></div>
-    </section>
-
-    <section>
-        <h2 style="font-size: 2rem; color: var(--text-color);">⏳CRONOLOGIA</h2>
         <div class="timeline">
-            <div class="timeline-item"><div class="year">2021</div><div><strong>Primeiro contato com Three.js e C++</strong> — Começo da jornada com interfaces interativas.</div></div>
-            <div class="timeline-item"><div class="year">2022</div><div><strong>Freelance</strong> — Primeiros projetos reais a serem lançados no mercado.</div></div>
-            <div class="timeline-item"><div class="year">2022</div><div><strong>Criação da ImmersiveGL</strong> — Criação do estúdio em parceria com outros dev.</div></div>
-            <div class="timeline-item"><div class="year">2025</div><div><strong>Baixo nível</strong> — WebGPU, GSAP, IA generativa 3D e programação orientada a desempenho com C++.</div></div>
-            <div class="timeline-item"><div class="year">2026</div><div><strong>Back end enriquecido</strong> — Aprimoramento em desenvolvimento com C++, Java e JavaScript.</div></div>
+            <div class="timeline-item reveal">
+                <span class="year">2021</span>
+                <div class="content"><strong>Primeiro contato com Three.js e C++</strong> — Início da jornada com interfaces interativas e programação de baixo nível.</div>
+            </div>
+            <div class="timeline-item reveal">
+                <span class="year">2022</span>
+                <div class="content"><strong>Freelance</strong> — Primeiros projetos reais lançados no mercado, com foco em frontend imersivo.</div>
+            </div>
+            <div class="timeline-item reveal">
+                <span class="year">2022</span>
+                <div class="content"><strong>Criação da ImmersiveGL</strong> — Estúdio criado em parceria com outro desenvolvedor.</div>
+            </div>
+            <div class="timeline-item reveal">
+                <span class="year">2025</span>
+                <div class="content"><strong>Baixo nível & Segurança</strong> — WebGPU, GSAP, IA generativa 3D, C++ orientado a desempenho e fundamentos de segurança da informação.</div>
+            </div>
+            <div class="timeline-item reveal">
+                <span class="year">2026</span>
+                <div class="content"><strong>Back end enriquecido & Security</strong> — Aprimoramento em C++, Java, JavaScript e práticas de segurança: pentest web, hardening e análise de vulnerabilidades.</div>
+            </div>
         </div>
     </section>
 
-    <section>
-        <h2 style="font-size: 2rem; color: var(--text-color);">ANIMAÇÕES EXPERIMENTAIS FRONT END</h2>
-        <div class="lab-grid" id="labContainer"></div>
+    <!-- ===== LAB ===== -->
+    <section id="lab">
+        <div class="section-head reveal">
+            <span class="section-num">04 //</span>
+            <h2 class="section-title">Laboratório Experimental</h2>
+        </div>
+
+        <div class="lab-grid">
+            <!-- CARD 1: Shader Sorcery -->
+            <div class="lab-card lab-shader reveal" data-link="galeria.html">
+                <div class="aurora"></div>
+                <div class="compile-line"></div>
+                <div class="lab-top">
+                    <span class="lab-status">
+                        <span class="lab-status-dot"></span>
+                        RENDER ON
+                    </span>
+                    <span class="lab-badge">GLSL</span>
+                </div>
+                <div class="lab-body">
+                    <div class="lab-icon-line">
+                        <span class="lab-icon-mini"><i class="fas fa-cube"></i></span>
+                        <span class="lab-cat">FRONTEND / WEBGL</span>
+                    </div>
+                    <h3>Shader Sorcery</h3>
+                    <p>Shaders customizados em GLSL para efeitos visuais e materiais avançados.</p>
+                    <div class="lab-footer">
+                        <span>shader.glsl · 248 lines</span>
+                        <span class="hint">explore →</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CARD 2: Cinematic Transitions -->
+            <div class="lab-card lab-cinematic reveal" data-link="galeria.html">
+                <div class="curtain"></div>
+                <div class="curtain"></div>
+                <div class="curtain"></div>
+                <div class="cine-overlay"></div>
+                <div class="lab-top">
+                    <span class="lab-status">
+                        <span class="lab-status-dot"></span>
+                        TRANSITION
+                    </span>
+                    <span class="lab-badge">GSAP</span>
+                </div>
+                <div class="lab-body">
+                    <div class="lab-icon-line">
+                        <span class="lab-icon-mini"><i class="fas fa-bolt"></i></span>
+                        <span class="lab-cat">FRONTEND / MOTION</span>
+                    </div>
+                    <h3>Cinematic Transitions</h3>
+                    <p>Transições de página cinematográficas com GSAP e WebGL.</p>
+                    <div class="lab-footer">
+                        <span>timeline.gsap · 60fps</span>
+                        <span class="hint">explore →</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CARD 3: WebXR Lab -->
+            <div class="lab-card lab-xr reveal" data-link="galeria.html">
+                <div class="floor"></div>
+                <div class="lab-top">
+                    <span class="lab-status">
+                        <span class="lab-status-dot"></span>
+                        XR ACTIVE
+                    </span>
+                    <span class="lab-badge">WEBXR</span>
+                </div>
+                <div class="lab-body">
+                    <div class="lab-icon-line">
+                        <span class="lab-icon-mini"><i class="fas fa-vr-cardboard"></i></span>
+                        <span class="lab-cat">FRONTEND / IMMERSIVE</span>
+                    </div>
+                    <h3>WebXR Lab</h3>
+                    <p>Experimentos com realidade aumentada e imersiva diretamente no navegador.</p>
+                    <div class="lab-footer">
+                        <span>immersive.xr · AR / VR</span>
+                        <span class="hint">explore →</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CARD 4: Secure Sandbox (Não tem link, é apenas um easter egg) -->
+            <div class="lab-card lab-secure reveal" id="secureCard">
+                <div class="sec-grid"></div>
+                <div class="sec-glow"></div>
+                <div class="sec-scanner"></div>
+                <div class="sec-noise"></div>
+
+                <div class="sec-corner tl"></div>
+                <div class="sec-corner tr"></div>
+                <div class="sec-corner bl"></div>
+                <div class="sec-corner br"></div>
+
+                <div class="lab-top">
+                    <span class="lab-status" id="secStatusLabel">
+                        <span class="lab-status-dot"></span>
+                        RESTRICTED
+                    </span>
+                    <span class="lab-badge" id="secBadge">LOCKED</span>
+                </div>
+
+                <div class="lab-body">
+                    <div class="sec-original">
+                        <div class="lab-icon-line">
+                            <span class="lab-icon-mini"><i class="fas fa-shield-halved"></i></span>
+                            <span class="lab-cat">SECURITY / SANDBOX</span>
+                        </div>
+                        <h3>Secure Sandbox</h3>
+                        <p>Ambiente de estudos de segurança: OWASP, CTFs e análise de vulnerabilidades.</p>
+                        <div class="lab-footer">
+                            <span>access · denied</span>
+                            <span class="hint" style="color:#00ff78">restricted area</span>
+                        </div>
+                    </div>
+
+                    <div class="sec-granted">
+                        <div class="lab-icon-line">
+                            <span class="lab-icon-mini" style="background:rgba(0,255,120,0.15);border-color:rgba(0,255,120,0.4);color:#00ff78;">
+                                <i class="fas fa-shield-halved"></i>
+                            </span>
+                            <span class="lab-cat" style="color:#00ff78cc">SECURITY / UNLOCKED</span>
+                        </div>
+                        <div class="sec-label-alt">● AUTHENTICATED</div>
+                        <h3 id="secTitle">ACCESS GRANTED_</h3>
+                        <p id="secDesc">WELCOME, RESEARCHER.</p>
+                        <div class="lab-footer" style="border-top-color:rgba(0,255,120,0.15);">
+                            <span style="color:#00ff78cc">session · active</span>
+                            <span class="hint" style="color:#00ff78">open sandbox →</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </section>
 
-    <section id="contact-deviant">
-        <div style="background: var(--bg-card); padding: 2rem; text-align: center; border: 1px solid var(--primary-neon);">
-            <h2 style="font-size: 2rem; color: var(--text-color);">[ INICIAR TRANSMISSÃO ]</h2>
-            <p style="color: var(--text-dim);">E-mail: gabriel.magalhaes0420@gmail.com<br> LinkedIn: Gabriel Magalhães<br> Github: magalhaeswgl</p>
-            <div class="social-icons" style="margin: 1rem;">
-                <a href="https://github.com/magalhaeswgl" target="_blank" style="color: var(--primary-neon); font-size: 2rem; margin: 0 10px;"><i class="fa-brands fa-github"></i></a>
-                <a href="mailto:gabriel.magalhaes0420@gmail.com" style="color: var(--primary-neon); font-size: 2rem; margin: 0 10px;"><i class="fa-solid fa-envelope"></i></a>
-                <a href="http://www.linkedin.com/in/gabriel-magalhães-120964220" target="_blank" style="color: var(--primary-neon); font-size: 2rem; margin: 0 10px;"><i class="fa-brands fa-linkedin"></i></a>
+    <!-- ===== CONTATO ===== -->
+    <section id="contact">
+        <div class="section-head reveal">
+            <span class="section-num">05 //</span>
+            <h2 class="section-title">Contato</h2>
+        </div>
+
+        <div class="contact-box reveal">
+            <h2>[ INICIAR TRANSMISSÃO ]</h2>
+            <div class="contact-info">
+                E-mail: <a href="mailto:gabriel.magalhaes0420@gmail.com">gabriel.magalhaes0420@gmail.com</a><br>
+                LinkedIn: <a href="http://www.linkedin.com/in/gabriel-magalhães-120964220" target="_blank" rel="noopener">Gabriel Magalhães</a><br>
+                GitHub: <a href="https://github.com/magalhaeswgl" target="_blank" rel="noopener">magalhaeswgl</a>
             </div>
-            <button class="glitch-button" id="openTerminalBtn"><i class="fas fa-terminal"></i> 🖥️ ABRIR TERMINAL HACK</button>
+
+            <div class="social-icons">
+                <a href="https://github.com/magalhaeswgl" target="_blank" rel="noopener" aria-label="GitHub">
+                    <i class="fa-brands fa-github"></i>
+                </a>
+                <a href="mailto:gabriel.magalhaes0420@gmail.com" aria-label="E-mail">
+                    <i class="fa-solid fa-envelope"></i>
+                </a>
+                <a href="http://www.linkedin.com/in/gabriel-magalhães-120964220" target="_blank" rel="noopener" aria-label="LinkedIn">
+                    <i class="fa-brands fa-linkedin"></i>
+                </a>
+            </div>
+
+            <button class="btn" id="openTerminalBtn2">
+                <i class="fas fa-terminal"></i> Abrir Terminal Hack
+            </button>
         </div>
     </section>
 
     <footer>
-        <span class="blink">❯❯❯</span> Gabriel Magalhães — FULL STACK IMMERSIVE ARCHITECT <span class="blink">❮❮❮</span><br>
-        Criando experiências web além da interface tradicional | 2026 // IMMERSIVE NETWORK v3.0
+        <span class="blink">❯❯❯</span>
+        Gabriel Magalhães — FULL STACK & SECURITY ARCHITECT
+        <span class="blink">❮❮❮</span><br>
+        Criando experiências web seguras além da interface tradicional | 2026 // IMMERSIVE NETWORK v3.0
     </footer>
 </div>
 
@@ -126,17 +409,19 @@
         </div>
         <div class="terminal-help-panel" id="helpPanel">
             <div class="help-chip" data-cmd="reset">🔄 RESET</div>
+            <div class="help-chip" data-cmd="lista">📋 LISTA</div>
+            <div class="help-chip" data-cmd="whoami">👤 WHOAMI</div>            <div class="help-chip" data-cmd="clear">🧹 CLEAR</div>
         </div>
     </div>
 </div>
 
-<!-- BOTÃO FLUTUANTE PARA REABRIR O TERMINAL MINIMIZADO -->
+<!-- BOTÃO RESTAURAR TERMINAL -->
 <button id="terminalRestoreBtn" title="Reabrir terminal">
     <span class="restore-icon">💻</span>
     <span class="restore-label">Terminal</span>
 </button>
 
-<!-- SCRIPTS -->
+<!-- SCRIPTS NA ORDEM CORRETA -->
 <script src="assets/js/data.js"></script>
 <script src="assets/js/themes.js"></script>
 <script src="assets/js/animations.js"></script>
